@@ -1,0 +1,52 @@
+name: Validate add-on
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check add-on metadata consistency
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          cfg = open("trek/config.yaml").read()
+          m = re.search(r'^version:\s*"?(\d+\.\d+\.\d+)"?\s*$', cfg, re.M)
+          if not m:
+              sys.exit("trek/config.yaml: missing or malformed version")
+          build = open("trek/build.yaml").read()
+          tags = set(re.findall(
+              r'(?:amd64|aarch64):\s*"mauriceboe/trek:([^"]+)"', build))
+          if len(tags) != 1:
+              sys.exit(f"trek/build.yaml: expected one shared tag, found {sorted(tags)}")
+          if sorted(tags)[0] != m.group(1):
+              sys.exit(
+                  f"Version mismatch: config.yaml {m.group(1)} vs build.yaml {sorted(tags)[0]}")
+          print(f"OK: version {m.group(1)} pinned consistently in config.yaml and build.yaml")
+          PY
+
+      - name: Check upstream tag is published for both architectures
+        run: |
+          TAG=$(grep -oP 'mauriceboe/trek:\K[0-9]+\.[0-9]+\.[0-9]+' trek/build.yaml | head -1)
+          python3 - "$TAG" <<'PY'
+          import json, sys, urllib.request
+          tag = sys.argv[1]
+          url = f"https://hub.docker.com/v2/repositories/mauriceboe/trek/tags/{tag}"
+          req = urllib.request.Request(url, headers={"User-Agent": "trek-haos-ci"})
+          with urllib.request.urlopen(req, timeout=30) as r:
+              data = json.load(r)
+          archs = {i["architecture"] for i in data.get("images", [])
+                   if i.get("status") == "active" and i.get("os") == "linux"}
+          missing = {"amd64", "arm64"} - archs
+          if missing:
+              sys.exit(f"Upstream tag {tag} is missing architectures: {sorted(missing)}")
+          print(f"Upstream tag {tag} is published for amd64 + arm64")
+          PY

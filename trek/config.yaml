@@ -1,0 +1,47 @@
+name: TREK
+version: "5.2.2"
+slug: trek
+description: >-
+  Self-hosted TREK travel planner, packaged from the official upstream image.
+url: https://github.com/ageekdude/trek-hass-app
+arch:
+  - amd64
+  - aarch64
+homeassistant: 2024.1.0
+startup: application
+boot: auto
+# init: false -> we keep the upstream image's dumb-init as PID 1 instead of
+# Supervisor's s6-overlay (valid for third-party images running our own CMD).
+init: false
+timeout: 60
+ports:
+  "3000/tcp": 3000
+ports_description:
+  "3000/tcp": TREK web interface
+webui: http://[HOST]:[PORT:3000]
+watchdog: http://[HOST]:[PORT:3000]/api/health
+panel_icon: mdi:map-marker-path
+panel_title: TREK
+ingress: false
+options:
+  encryption_key: ""
+  admin_email: "admin@trek.local"
+  admin_password: ""
+  log_level: info
+  tz: "UTC"
+  app_url: ""
+  force_https: false
+  cookie_secure: auto
+  trust_proxy: 1
+  allowed_origins: ""
+schema:
+  encryption_key: "str?"
+  admin_email: "str?"
+  admin_password: "str?"
+  log_level: "list(info|debug|warn|error)"
+  tz: "str"
+  app_url: "str?"
+  force_https: "bool?"
+  cookie_secure: "list(auto|true|false)?"
+  trust_proxy: "int?"
+  allowed_origins: "str?"

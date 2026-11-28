@@ -1,0 +1,26 @@
+name: Tag release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create version tag if missing
+        run: |
+          V=$(grep -oP '^version:\s*"\K[0-9]+\.[0-9]+\.[0-9]+' trek/config.yaml)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null 2>&1; then
+            echo "Tag v$V already exists — nothing to do"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "v$V" -m "TREK upstream $V"
+            git push origin "v$V"
+          fi

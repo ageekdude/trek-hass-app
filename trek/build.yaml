@@ -1,0 +1,8 @@
+build_from:
+  amd64: "mauriceboe/trek:5.2.2"
+  aarch64: "mauriceboe/trek:5.2.2"
+labels:
+  org.opencontainers.image.title: "Home Assistant Add-on: TREK"
+  org.opencontainers.image.description: "TREK travel planner packaged as a Home Assistant add-on"
+  org.opencontainers.image.source: "https://github.com/ageekdude/trek-hass-app"
+  org.opencontainers.image.licenses: "AGPL-3.0-only"
