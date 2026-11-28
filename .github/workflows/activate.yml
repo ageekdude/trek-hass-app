@@ -1,0 +1,16 @@
+# Temporary one-line workflow used to activate GitHub Actions on this repo.
+# Safe to delete at any time.
+
+name: Activation ping
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Actions enabled"
