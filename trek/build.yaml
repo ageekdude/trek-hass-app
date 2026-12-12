@@ -1,6 +1,6 @@
 build_from:
-  amd64: "mauriceboe/trek:5.2.2"
-  aarch64: "mauriceboe/trek:5.2.2"
+  amd64: "mauriceboe/trek:5.3.0"
+  aarch64: "mauriceboe/trek:5.3.0"
 labels:
   org.opencontainers.image.title: "Home Assistant Add-on: TREK"
   org.opencontainers.image.description: "TREK travel planner packaged as a Home Assistant add-on"
