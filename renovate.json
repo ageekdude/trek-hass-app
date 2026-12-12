@@ -29,7 +29,7 @@
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps",
       "commitMessageTopic": "TREK",
-      "minimumReleaseAge": "3 days",
+      "minimumReleaseAge": "1 days",
       "automerge": true,
       "automergeType": "branch",
       "platformAutomerge": true
